@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7fb" />
+    <title>Responses API chat</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #20232b;
+        background: #f6f7fb;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 50% -15%, rgba(119, 105, 255, 0.13), transparent 42rem),
+          #f6f7fb;
+      }
+
+      .app {
+        display: flex;
+        width: min(100% - 32px, 900px);
+        min-height: 100vh;
+        flex-direction: column;
+        margin: 0 auto;
+      }
+
+      .topbar {
+        display: flex;
+        min-height: 76px;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #e8e9ef;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border-radius: 12px;
+        background: #6558d9;
+        color: #fff;
+        font-size: 19px;
+        font-weight: 700;
+      }
+
+      .brand-name {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-caption {
+        margin: 3px 0 0;
+        color: #777d8c;
+        font-size: 12px;
+      }
+
+      .model-badge {
+        padding: 8px 11px;
+        border: 1px solid #e5e6ed;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.78);
+        color: #646a79;
+        font-size: 12px;
+      }
+
+      main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        padding: 52px 0 24px;
+      }
+
+      .welcome {
+        margin: 0 auto 34px;
+        text-align: center;
+      }
+
+      .welcome h1 {
+        margin: 0;
+        font-size: clamp(29px, 5vw, 42px);
+        font-weight: 650;
+        letter-spacing: -0.045em;
+      }
+
+      .welcome p {
+        margin: 12px 0 0;
+        color: #777d8c;
+        font-size: 15px;
+      }
+
+      .messages {
+        display: flex;
+        width: 100%;
+        flex-direction: column;
+        gap: 20px;
+        padding: 0 0 28px;
+      }
+
+      .message {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        animation: arrive 180ms ease-out;
+      }
+
+      .message.user {
+        flex-direction: row-reverse;
+      }
+
+      .avatar {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        place-items: center;
+        border-radius: 11px;
+        background: #ebe9ff;
+        color: #5b50c6;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .user .avatar {
+        background: #e8edf5;
+        color: #536176;
+      }
+
+      .message-content {
+        max-width: min(78%, 680px);
+        padding: 12px 15px;
+        border: 1px solid #e9eaf0;
+        border-radius: 4px 15px 15px;
+        background: rgba(255, 255, 255, 0.88);
+        box-shadow: 0 3px 12px rgba(27, 35, 58, 0.025);
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+
+      .user .message-content {
+        border-color: #e8e5ff;
+        border-radius: 15px 4px 15px 15px;
+        background: #efedff;
+      }
+
+      .composer {
+        position: sticky;
+        bottom: 14px;
+        margin-top: auto;
+        padding: 8px;
+        border: 1px solid #e5e6ed;
+        border-radius: 19px;
+        background: #fff;
+        box-shadow: 0 12px 35px rgba(31, 38, 67, 0.09);
+      }
+
+      .composer form {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 46px;
+        max-height: 180px;
+        resize: vertical;
+        padding: 13px 12px;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: #20232b;
+        font: inherit;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      textarea::placeholder {
+        color: #a0a4af;
+      }
+
+      .send-button {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        place-items: center;
+        margin-bottom: 2px;
+        border: 0;
+        border-radius: 13px;
+        background: #6558d9;
+        color: #fff;
+        cursor: pointer;
+        transition: background 150ms ease, transform 150ms ease;
+      }
+
+      .send-button:hover:not(:disabled) {
+        transform: translateY(-1px);
+        background: #5549c4;
+      }
+
+      .send-button:disabled {
+        cursor: wait;
+        opacity: 0.55;
+      }
+
+      .send-button svg {
+        width: 19px;
+        height: 19px;
+      }
+
+      .hint {
+        margin: 9px 0 0;
+        color: #969ba8;
+        font-size: 11px;
+        text-align: center;
+      }
+
+      @keyframes arrive {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @media (max-width: 540px) {
+        .app {
+          width: min(100% - 22px, 900px);
+        }
+
+        .topbar {
+          min-height: 67px;
+        }
+
+        main {
+          padding-top: 40px;
+        }
+
+        .model-badge {
+          padding: 7px 9px;
+          font-size: 11px;
+        }
+
+        .message-content {
+          max-width: 86%;
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">o</div>
+          <div>
+            <p class="brand-name">Responses API</p>
+            <p class="brand-caption">A simple AI chat</p>
+          </div>
+        </div>
+        <span class="model-badge">GPT-4.1 mini</span>
+      </header>
+
+      <main>
+        <section class="welcome" id="welcome">
+          <h1>What can I help with?</h1>
+          <p>Ask a question to get started.</p>
+        </section>
+
+        <section class="messages" id="messages" aria-live="polite" aria-label="Conversation"></section>
+
+        <div>
+          <div class="composer">
+            <form id="prompt-form">
+              <textarea
+                id="prompt"
+                name="prompt"
+                placeholder="Message the assistant..."
+                aria-label="Your message"
+                rows="1"
+                required
+              ></textarea>
+              <button class="send-button" id="send-button" type="submit" aria-label="Send message">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 19V5m0 0L6 11m6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </form>
+          </div>
+          <p class="hint">Enter to send · Shift + Enter for a new line</p>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const form = document.querySelector("#prompt-form");
+      const promptInput = document.querySelector("#prompt");
+      const sendButton = document.querySelector("#send-button");
+      const messages = document.querySelector("#messages");
+      const welcome = document.querySelector("#welcome");
+
+      function addMessage(role, text) {
+        const message = document.createElement("article");
+        message.className = `message ${role}`;
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.textContent = role === "assistant" ? "AI" : "You";
+        avatar.setAttribute("aria-hidden", "true");
+
+        const content = document.createElement("div");
+        content.className = "message-content";
+        content.textContent = text;
+
+        message.append(avatar, content);
+        messages.append(message);
+        message.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return content;
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const input = promptInput.value.trim();
+        if (!input || sendButton.disabled) return;
+
+        welcome.hidden = true;
+        addMessage("user", input);
+        promptInput.value = "";
+        sendButton.disabled = true;
+        const reply = addMessage("assistant", "Thinking...");
+
+        try {
+          const response = await fetch("/api/responses", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ input }),
+          });
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || "The request failed.");
+          }
+
+          reply.textContent = data.output;
+        } catch (error) {
+          reply.textContent = error instanceof Error
+            ? `Sorry, something went wrong: ${error.message}`
+            : "Sorry, something went wrong.";
+        } finally {
+          sendButton.disabled = false;
+          promptInput.focus();
+        }
+      });
+
+      promptInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          form.requestSubmit();
+        }
+      });
+    </script>
+  </body>
+</html>
